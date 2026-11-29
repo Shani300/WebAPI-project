@@ -15,9 +15,10 @@ namespace Services
             _productsRepository = productsRepository;
         }
 
-        public async Task<IEnumerable<Product>> GetAllProducts()
+        public async Task<(List<Product> Items, int TotalCount)> getProducts(int position, int skip, string? desc, int? minPrice, int? maxPrice, int?[] categoryIds)
         {
-           return await _productsRepository.GetAllProducts();
+            return await _productsRepository.getProducts(position, skip, desc, minPrice, maxPrice, categoryIds);
+
         }
     }
 }

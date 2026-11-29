@@ -13,11 +13,14 @@ namespace WebApi.Controllers
     public class UsersController : ControllerBase
     {
         private readonly IUsersServices  _usersServices;
+        private readonly ILogger<UsersController> _logger;
         //private IPasswordValidity _passwordService;
 
-        public UsersController(IUsersServices  _usersServices)
+        public UsersController(IUsersServices  _usersServices,ILogger<UsersController> logger)
         {
             this._usersServices =  _usersServices;
+            this._logger= logger;
+            _logger.LogInformation($"Appliction works : {DateTime.Now}");
         }
 
         [HttpPost("checkPassword")]
@@ -39,9 +42,13 @@ namespace WebApi.Controllers
         [HttpPost("login")]
         public async Task<ActionResult<User>> PostLogin([FromBody] LoginUser loginUser)
         {
+           
             User user = await _usersServices.Login(loginUser);
             if (user != null)
-                return Ok(user);
+                {
+                    _logger.LogInformation($"Login attempted with User Name: {loginUser.Email}, and password: {loginUser.Password}");
+                    return Ok(user);
+                }
             return NotFound();
         }
 
@@ -65,6 +72,7 @@ namespace WebApi.Controllers
                 return BadRequest("Weak password");
             try
             {
+                userToUpdate.Id = id;
                 if (_usersServices.UpdateUser(id,userToUpdate)!=null)
                     return Ok();
             }

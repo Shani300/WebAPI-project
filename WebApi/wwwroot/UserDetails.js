@@ -2,7 +2,7 @@
     const updating = document.getElementById("updating");
     updating.style.display = "flex";
 }
-const user = JSON.parse(sessionStorage.getItem("user"));
+const user = JSON.parse(localStorage.getItem("user"));
 console.log(user)
 const theName = document.querySelector("#theName")
 theName.textContent = user.firstName;
@@ -43,15 +43,13 @@ async function checkPassword() {
 
 
 async function updateUser() {
-   
 
     if (!userEmail.value || !pass.value || !lastName.value || !firstName.value) {
         message.textContent = "אנא מלא את כל השדות";
         return;
     }
-    console.log(user)
     const newUserDetailes = {
-        UserID: user.userID,
+        UserID: JSON.parse(localStorage.getItem("user")).id, 
         Email: userEmail.value,
         Password: pass.value,
         FirstName: firstName.value,

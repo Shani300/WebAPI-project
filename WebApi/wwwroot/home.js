@@ -51,7 +51,7 @@ async function login() {
     }
     const user = await responseOurPost.json()
     console.log(user)
-    sessionStorage.setItem("user", JSON.stringify(user))
+    localStorage.setItem("user", JSON.stringify(user))
 
     window.location.href = "UserDetailes.html"
 

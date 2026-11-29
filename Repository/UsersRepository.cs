@@ -29,11 +29,9 @@ namespace Repository
 
         public async Task<User> UpdateUser(int id,User userToUpdate)
         {
-            User user = await _dbContext.Users.FirstOrDefaultAsync(u => u.Id == id);
-            if (user == null) return null;
-            _dbContext.Entry(user).CurrentValues.SetValues(userToUpdate);
+            _dbContext.Update(userToUpdate);
             await _dbContext.SaveChangesAsync();
-            return user;
+            return userToUpdate;
         }
 
 

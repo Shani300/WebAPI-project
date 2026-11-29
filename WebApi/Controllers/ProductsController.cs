@@ -10,17 +10,19 @@ namespace WebApi.Controllers
     public class ProductsController : ControllerBase
     {
         private readonly IProductsServices _productsServices;
-        public ProductsController(IProductsServices productsServices)
+        private readonly ILogger _logger;
+        public ProductsController(IProductsServices productsServices,ILogger logger)
         {
             _productsServices= productsServices;
+            _logger= logger;
         }
         // GET: api/<ProductsController>
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<Product>>> Get()
+        public async Task<ActionResult<IEnumerable<Product>>> Get(int position, int skip, string? desc, int? minPrice, int? maxPrice, int?[] categoryIds)
         {
-            IEnumerable<Product> products=await _productsServices.GetAllProducts();
-            if (products == null)
-                return NoContent();
+            //IEnumerable<Product> products = await _productsServices.GetProducts(position, skip, desc, minPrice, maxPrice, categoryIds);
+            //if (products == null)
+            //    return NoContent();
             return Ok(products);
         }
 
@@ -30,29 +32,6 @@ namespace WebApi.Controllers
         {
             return "value";
         }
-        //GET api/<ProductsController>/getAllProducts
-        [HttpGet("getAllProducts")]
-        public IEnumerable<string> GetAllProducts()
-        {
-            return new string[] { "product1", "product2" };
-        }
 
-        // POST api/<ProductsController>
-        [HttpPost]
-        public void Post([FromBody] string value)
-        {
-        }
-
-        // PUT api/<ProductsController>/5
-        [HttpPut("{id}")]
-        public void Put(int id, [FromBody] string value)
-        {
-        }
-
-        // DELETE api/<ProductsController>/5
-        [HttpDelete("{id}")]
-        public void Delete(int id)
-        {
-        }
     }
 }
