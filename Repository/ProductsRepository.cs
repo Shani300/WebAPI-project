@@ -14,7 +14,7 @@ namespace Repository
             _dbContext = myShopContext;
         }
 
-        public async Task<(List<Product> Items, int TotalCount)> getProducts(int position, int skip, string? desc, int? minPrice, int? maxPrice, int?[] categoryIds)
+        public async Task<(List<Product> Items, int TotalCount)> GetProducts(int position, int skip, string? desc, int? minPrice, int? maxPrice, int?[] categoryIds)
         {
             var query = _dbContext.Products.Where(product =>
                 (desc == null ? (true) : (product.Description.Contains(desc)))

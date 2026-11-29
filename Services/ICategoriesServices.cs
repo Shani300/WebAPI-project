@@ -1,7 +1,9 @@
-﻿namespace Services
+﻿using Entity;
+
+namespace Services
 {
     public interface ICategoriesServices
     {
-        Task<IEnumerable<ICategoriesServices>> GetCategories();
+        IEnumerable<Category> GetCategories();
     }
 }
