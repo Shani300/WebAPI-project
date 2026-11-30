@@ -1,4 +1,6 @@
-﻿using Entity;
+﻿using AutoMapper;
+using Entity;
+using DTOs;
 using Microsoft.AspNetCore.Mvc;
 using Services;
 
@@ -12,27 +14,32 @@ namespace WebApi.Controllers
     public class OrdersController : ControllerBase
     {
         private readonly IOrdersServices _ordersServices;
+        private readonly IMapper _mapper;
 
-        public OrdersController(IOrdersServices ordersServices)
+
+        public OrdersController(IOrdersServices ordersServices,IMapper mapper)
         {
             _ordersServices = ordersServices;
+            _mapper=mapper;
         }
 
         // GET api/<OrderController>/5
         [HttpGet("{id}")]
-        public async Task<ActionResult<Order>> Get(int id)
+        public async Task<ActionResult<OrderDTOResponse>> Get(int id)
         {
             Order order=await _ordersServices.GetOrderById(id);
             if (order == null)
                 return NoContent();
-            return Ok(order);
+            OrderDTOResponse orderDTO= _mapper.Map<OrderDTOResponse>(order);
+            return Ok(orderDTO);
         }
 
         // POST api/<OrderController>
         [HttpPost]
-        public void Post([FromBody] Order order)
+        public async Task Post([FromBody] OrderDTORequest orderDTO)
         {
-            _ordersServices.AddOrder(order);
+            Order order = _mapper.Map<Order>(orderDTO);
+            await _ordersServices.AddOrder(order);
         }
     }
 }

@@ -1,6 +1,8 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Services;
+﻿using AutoMapper;
+using DTOs;
 using Entity;
+using Microsoft.AspNetCore.Mvc;
+using Services;
 using Zxcvbn;
 
 // For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
@@ -12,53 +14,58 @@ namespace WebApi.Controllers
 
     public class UsersController : ControllerBase
     {
-        private readonly IUsersServices  _usersServices;
+        private readonly IUsersServices _usersServices;
         private readonly ILogger<UsersController> _logger;
-        //private IPasswordValidity _passwordService;
+        private readonly IMapper _mapper;
 
-        public UsersController(IUsersServices  _usersServices,ILogger<UsersController> logger)
+        private IPasswordValidity _passwordService;
+
+        public UsersController(IUsersServices usersServices, ILogger<UsersController> logger, IMapper mapper, IPasswordValidity passwordService)
         {
-            this._usersServices =  _usersServices;
-            this._logger= logger;
+            _usersServices = usersServices;
+            _logger = logger;
+            _mapper = mapper;
+            _passwordService = passwordService;
             _logger.LogInformation($"Appliction works : {DateTime.Now}");
-        }
-
-        [HttpPost("checkPassword")]
-        public int PasswordCheck([FromBody] Password password)
-        {
-            return Zxcvbn.Core.EvaluatePassword(password.PasswordValue).Score;
         }
 
         // GET api/<UsersController>/5
         [HttpGet("{id}")]
-        public async Task<ActionResult<User>> Get(int id)
+        public async Task<ActionResult<UserDTOResponse>> Get(int id)
         {
-            User user= await _usersServices.GetUserByID(id);
-            if(user!=null)  return Ok(user);
+            User user = await _usersServices.GetUserByID(id);
+            if (user != null)
+            {
+                UserDTOResponse userDTO=_mapper.Map<UserDTOResponse>(user);
+                return Ok(userDTO);
+            }
             return NotFound();
         }
 
         // POST api/<UsersController>
         [HttpPost("login")]
-        public async Task<ActionResult<User>> PostLogin([FromBody] LoginUser loginUser)
+        public async Task<ActionResult<UserDTOResponse>> PostLogin([FromBody] LoginUserDTO loginUserDTO)
         {
-           
+            LoginUser loginUser=_mapper.Map<LoginUser>(loginUserDTO);
             User user = await _usersServices.Login(loginUser);
             if (user != null)
-                {
-                    _logger.LogInformation($"Login attempted with User Name: {loginUser.Email}, and password: {loginUser.Password}");
-                    return Ok(user);
-                }
+            {
+                _logger.LogInformation($"Login attempted with User Name: {loginUser.Email}, and password: {loginUser.Password}");
+                UserDTOResponse userDTO=_mapper.Map<UserDTOResponse>(user);
+                return Ok(userDTO);
+            }
             return NotFound();
         }
 
         [HttpPost("signUp")]
-        public async Task<ActionResult<User>> Post([FromBody] User user)
+        public async Task<ActionResult<UserDTOResponse>> Post([FromBody] UserDTORequest userDTO)
         {
-            user=await  _usersServices.SignUp(user);
-            if (user==null)
+            User user= _mapper.Map<User>(userDTO);
+            user = await _usersServices.SignUp(user);
+            if (user == null)
                 return BadRequest();
-            return CreatedAtAction(nameof(Get), new { id = user.Id }, user);
+            UserDTOResponse responseUser = _mapper.Map<UserDTOResponse>(user);
+            return CreatedAtAction(nameof(Get), new { id = responseUser.Id }, responseUser);
         }
 
 
@@ -66,19 +73,20 @@ namespace WebApi.Controllers
 
         // PUT api/<UsersController>/5
         [HttpPut("{id}")]
-        public ActionResult Put(int id,User userToUpdate)
+        public ActionResult Put(int id, UserDTORequest userToUpdate)
         {
-            if (Zxcvbn.Core.EvaluatePassword(userToUpdate.Password).Score <= 2)
+            if (_passwordService.GetPasswordStrength(userToUpdate.Password) <= 2)
                 return BadRequest("Weak password");
             try
             {
-                userToUpdate.Id = id;
-                if (_usersServices.UpdateUser(id,userToUpdate)!=null)
+                User user=_mapper.Map<User>(userToUpdate);
+                user.Id = id;
+                if (_usersServices.UpdateUser(id, user) != null)
                     return Ok();
             }
             catch (Exception ex)
             {
-                Console.WriteLine(ex.Message);
+                _logger.LogError(ex.Message,ex);
             }
             return StatusCode(500);
 
@@ -88,7 +96,7 @@ namespace WebApi.Controllers
         [HttpDelete("{id}")]
         public void Delete(int id)
         {
-             _usersServices.RemoveUser(id);
+            _usersServices.RemoveUser(id);
         }
 
 

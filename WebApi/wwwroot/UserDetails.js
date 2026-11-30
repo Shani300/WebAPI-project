@@ -28,13 +28,17 @@ async function checkPassword() {
     const passwordObject = {
         PasswordValue: password
     }
-    const response = await fetch("/api/users/checkPassword", {
+    const response = await fetch("/api/password/checkPassword", {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
         },
         body: JSON.stringify(passwordObject)
     });
+    if (!response.ok) {
+        console.error("There was a server error");
+        return
+    }
     const progressValInString = await response.text()
     const passwordProgress = document.querySelector("#prog")
     passwordProgress.value = Number.parseInt(progressValInString)
@@ -49,14 +53,14 @@ async function updateUser() {
         return;
     }
     const newUserDetailes = {
-        UserID: JSON.parse(localStorage.getItem("user")).id, 
+        UserID: JSON.parse(localStorage.getItem("user")).id,
         Email: userEmail.value,
         Password: pass.value,
         FirstName: firstName.value,
         LastName: lastName.value,
     }
     try {
-        const requestPass = "/api/users/"+ newUserDetailes.UserID.toString();
+        const requestPass = "/api/users/" + newUserDetailes.UserID.toString();
         const responseOurPost = await fetch(requestPass, {
             method: "PUT",
             headers: {

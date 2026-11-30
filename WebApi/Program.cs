@@ -17,6 +17,8 @@ builder.Services.AddTransient<IOrdersServices, OrdersServices>();
 builder.Services.AddTransient<IOrdersRepository, OrdersRepository>();
 builder.Services.AddTransient<ICategoriesServices,CategoriesServices>();
 builder.Services.AddTransient<ICategoriesRepository,CategoriesRepository>();
+
+builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
 #endregion
 
 
