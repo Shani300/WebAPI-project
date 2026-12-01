@@ -3,6 +3,7 @@ using DTOs;
 using Entity;
 namespace WebApi
 {
+    //In C#, each file is named after the type it declares: rename this file to AutoMapping.cs
     public class AutoMapping : Profile
     {
         public AutoMapping()

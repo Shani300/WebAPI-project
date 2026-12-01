@@ -5,6 +5,7 @@ using System.Linq;
 
 namespace Repository
 {
+    //The assignment asks for no trace of the old data file: the committed users.txt is still in the repo, can it be removed?
     public class UsersRepository : IUsersRepository
     {
 
@@ -41,6 +42,7 @@ namespace Repository
             return user;
         }
 
+        //The assignment asks all functions to use async/await: return Task<int> and mark the method async
         public int RemoveUserAsync(int id)
         {
             return -1;

@@ -16,6 +16,7 @@ namespace WebApi.Controllers
             _passwordValidity = passwordValidity;
         }
 
+        //The client calls api/password/checkPassword (and api/users/checkPassword in another script), which no controller declares: which route should the client use?
         // POST api/<PasswordController>
         [HttpPost]
         public ActionResult<int> Post([FromBody] string password)

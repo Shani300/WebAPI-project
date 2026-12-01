@@ -10,6 +10,7 @@ namespace Services
     public class CategoriesServices : ICategoriesServices
     {
         private readonly CategoriesRepository _categoriesRepository;
+        //The assignment asks all functions to use async/await: return Task<IEnumerable<Category>> and mark the method async
         public IEnumerable<Category> GetCategories()
         {
             return _categoriesRepository.GetCategories();

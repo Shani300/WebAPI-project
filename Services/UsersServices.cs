@@ -11,6 +11,7 @@ namespace Services
         public UsersServices(IUsersRepository usersRepository)
         {
             this.usersRepository = usersRepository;
+            //Who creates this PasswordStrength? With DI, the service receives IPasswordValidity in its constructor
             this.passwordValidity = new PasswordStrength();
         }
 
