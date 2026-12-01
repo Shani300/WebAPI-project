@@ -14,6 +14,7 @@ namespace Repository
             _dbContext = dbContext;
         }
 
+        //The assignment asks all functions to use async/await: return Task<IEnumerable<Category>> and await ToListAsync()
         public IEnumerable<Category> GetCategories()
         {
             return _dbContext.Categories.ToList();
