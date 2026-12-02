@@ -41,6 +41,7 @@ namespace Repository
             return user;
         }
 
+        //The assignment asks all functions to use async/await: return Task<int>
         public int RemoveUserAsync(int id)
         {
             return -1;

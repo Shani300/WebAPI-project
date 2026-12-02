@@ -11,6 +11,7 @@ namespace Services
         public UsersServices(IUsersRepository usersRepository)
         {
             this.usersRepository = usersRepository;
+            //Who creates this PasswordStrength? With DI, the service receives IPasswordValidity in its constructor
             this.passwordValidity = new PasswordStrength();
         }
 
@@ -24,6 +25,7 @@ namespace Services
 
         public async Task<User> SignUp(User user)
         {
+            //The assignment asks to keep the password strength parameter in appsettings and read it with IConfiguration, not to write the number in the code
             if (passwordValidity.GetPasswordStrength(user.Password) <= 2)
                 return null;
             return await usersRepository.AddUser(user);
