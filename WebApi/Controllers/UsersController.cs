@@ -75,6 +75,7 @@ namespace WebApi.Controllers
         [HttpPut("{id}")]
         public ActionResult Put(int id, UserDTORequest userToUpdate)
         {
+            //The assignment asks to keep the password strength parameter in appsettings and read it with IConfiguration, not to write it in the code
             if (_passwordService.GetPasswordStrength(userToUpdate.Password) <= 2)
                 return BadRequest("Weak password");
             try
