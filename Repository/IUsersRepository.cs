@@ -9,6 +9,7 @@ namespace Repository
         Task<User> Login(LoginUser loginUser);
         Task<User> UpdateUser(int id,User userToUpdate);
 
+        //The assignment asks all functions to use async/await: return Task<int>
         int RemoveUserAsync(int id);
 
     }
