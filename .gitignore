@@ -33,6 +33,3 @@ bld/
 # Duplicated files
 * (1).*
 *(1).*
-
-# Local data files
-users.txt

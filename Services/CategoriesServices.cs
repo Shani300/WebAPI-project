@@ -9,7 +9,13 @@ namespace Services
 {
     public class CategoriesServices : ICategoriesServices
     {
-        private readonly CategoriesRepository _categoriesRepository;
+        private readonly ICategoriesRepository _categoriesRepository;
+
+        public CategoriesServices(ICategoriesRepository categoriesRepository)
+        {
+            _categoriesRepository = categoriesRepository;
+        }
+
         public IEnumerable<Category> GetCategories()
         {
             return _categoriesRepository.GetCategories();

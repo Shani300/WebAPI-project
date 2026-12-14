@@ -5,6 +5,6 @@ using System.Text;
 
 namespace DTOs
 {
-    public record LoginUserDTO([Required] string Email, [Required] string Password)
+    public record LoginUserDTO([Required] string Email, [Required] string Password);
     
 }

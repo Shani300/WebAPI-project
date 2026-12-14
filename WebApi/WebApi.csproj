@@ -35,10 +35,5 @@
     </Content>
   </ItemGroup>
 
-  <ItemGroup>
-    <None Update="users.txt">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-  </ItemGroup>
 
 </Project>
