@@ -16,9 +16,9 @@ namespace Services
             _categoriesRepository = categoriesRepository;
         }
 
-        public IEnumerable<Category> GetCategories()
+        public async Task<IEnumerable<Category>> GetCategories()
         {
-            return _categoriesRepository.GetCategories();
+            return await _categoriesRepository.GetCategories();
         }
     }
 }

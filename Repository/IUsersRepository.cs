@@ -9,7 +9,7 @@ namespace Repository
         Task<User> Login(LoginUser loginUser);
         Task<User> UpdateUser(int id,User userToUpdate);
 
-        int RemoveUserAsync(int id);
+        Task<int> RemoveUserAsync(int id);
 
     }
 }

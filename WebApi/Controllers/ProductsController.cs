@@ -12,10 +12,10 @@ namespace WebApi.Controllers
     public class ProductsController : ControllerBase
     {
         private readonly IProductsServices _productsServices;
-        private readonly ILogger _logger;
+        private readonly ILogger<ProductsController> _logger;
         private readonly IMapper _mapper;
 
-        public ProductsController(IProductsServices productsServices,ILogger logger, IMapper mapper)
+        public ProductsController(IProductsServices productsServices, ILogger<ProductsController> logger, IMapper mapper)
         {
             _productsServices= productsServices;
             _logger= logger;
@@ -23,11 +23,9 @@ namespace WebApi.Controllers
         }
         // GET: api/<ProductsController>
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<ProductDTOResponse>>> Get(int position, int skip, string? desc, int? minPrice, int? maxPrice, int?[] categoryIds)
+        public async Task<ActionResult<IEnumerable<ProductDTOResponse>>> Get(int position, int skip, string? desc, int? minPrice, int? maxPrice, [FromQuery] int?[] categoryIds)
         {
             IEnumerable<Product> products = await _productsServices.GetProducts(position, skip, desc, minPrice, maxPrice, categoryIds);
-            if (products == null)
-                return NoContent();
             IEnumerable<ProductDTOResponse> productDTO=_mapper.Map<IEnumerable<ProductDTOResponse>>(products);
             return Ok(productDTO);
         }

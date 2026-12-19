@@ -5,7 +5,7 @@ using System.Text;
 
 namespace DTOs
 {
-    public record UserDTOResponse(int Id,string Email,string FirstName,string LastName,ICollection<OrderDTOResponse> Orders);
+    public record UserDTOResponse(int Id,string Email,string FirstName,string LastName/*,ICollection<OrderDTOResponse> Orders*/);
 
-    public record UserDTORequest([EmailAddress]string Email,[Required]string Password, [Required] string FirstName,[Required] string LastName);
+    public record UserDTORequest([Required, EmailAddress] string Email,[Required]string Password, [Required] string FirstName,[Required] string LastName);
 }

@@ -7,20 +7,19 @@ async function checkPassword() {
     const password = document.querySelector("#newPassword").value
     if (!password)
         return;
-    const passwordObject = {
-        PasswordValue:password
-    }
-    const response = await fetch("/api/users/checkPassword", {
+    const response = await fetch("/api/password", {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
         },
-        body: JSON.stringify(passwordObject)
+        body: JSON.stringify(password)
     });
-    if (!response.ok) console.log("Error:(")
-    const progressValInString = await response.text()
+    if (!response.ok) {
+        console.error("Password check failed");
+        return;
+    }
     const passwordProgress = document.querySelector("#prog")
-    passwordProgress.value = Number.parseInt(progressValInString)
+    passwordProgress.value = await response.json()
     passwordProgress.style.display="flex"
 }
 
@@ -82,13 +81,15 @@ async function signUp() {
         body: JSON.stringify(newUserDetailes)
     });
     if (!responseOurPost.ok) {
-        if (responseOurPost.text = "Password is too weak.")
+        if (responseOurPost.status === 400)
             er2.textContent = "הסיסמה חלשה מדי"
         else
             er2.textContent = "אירעה שגיאה במהלך הרישום";
         return
     }
     er2.textContent = "הרישום בוצע בהצלחה, כעת תוכל להתחבר למערכת";
-    userN.textContent = ""
-    pass.textContent = ""
+    document.querySelector("#newUserName").value = ""
+    document.querySelector("#newPassword").value = ""
+    document.querySelector("#firstName").value = ""
+    document.querySelector("#lastName").value = ""
 }

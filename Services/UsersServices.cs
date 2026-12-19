@@ -40,9 +40,9 @@ namespace Services
             return await usersRepository.UpdateUser(id, user);
         }
 
-        public int RemoveUser(int id)
+        public async Task<int> RemoveUser(int id)
         {
-            return usersRepository.RemoveUserAsync(id);
+            return await usersRepository.RemoveUserAsync(id);
         }
     }
 }

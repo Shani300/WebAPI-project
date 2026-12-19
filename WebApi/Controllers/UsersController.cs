@@ -73,30 +73,25 @@ namespace WebApi.Controllers
 
         // PUT api/<UsersController>/5
         [HttpPut("{id}")]
-        public ActionResult Put(int id, UserDTORequest userToUpdate)
+        public async Task<ActionResult> Put(int id, UserDTORequest userToUpdate)
         {
             if (_passwordService.GetPasswordStrength(userToUpdate.Password) <= 2)
                 return BadRequest("Weak password");
-            try
-            {
-                User user=_mapper.Map<User>(userToUpdate);
-                user.Id = id;
-                if (_usersServices.UpdateUser(id, user) != null)
-                    return Ok();
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex.Message,ex);
-            }
-            return StatusCode(500);
-
+            User user = _mapper.Map<User>(userToUpdate);
+            User updatedUser = await _usersServices.UpdateUser(id, user);
+            if (updatedUser == null)
+                return NotFound();
+            return NoContent();
         }
 
         // DELETE api/<UsersController>/5
         [HttpDelete("{id}")]
-        public void Delete(int id)
+        public async Task<ActionResult> Delete(int id)
         {
-            _usersServices.RemoveUser(id);
+            int idRemoved=await _usersServices.RemoveUser(id);
+            if (idRemoved == -1)
+                return NotFound();
+            return NoContent();
         }
 
 

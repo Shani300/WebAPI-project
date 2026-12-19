@@ -14,8 +14,6 @@ const lastName = document.querySelector("#lastName");
 const message = document.querySelector("#er2");
 
 userEmail.value = user.email;
-
-pass.value = user.password;
 firstName.value = user.firstName;
 lastName.value = user.lastName;
 
@@ -25,23 +23,19 @@ async function checkPassword() {
     const password = document.querySelector("#newPassword").value
     if (!password)
         return;
-    const passwordObject = {
-        PasswordValue: password
-    }
-    const response = await fetch("/api/password/checkPassword", {
+    const response = await fetch("/api/password", {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
         },
-        body: JSON.stringify(passwordObject)
+        body: JSON.stringify(password)
     });
     if (!response.ok) {
-        console.error("There was a server error");
+        console.error("Password check failed");
         return
     }
-    const progressValInString = await response.text()
     const passwordProgress = document.querySelector("#prog")
-    passwordProgress.value = Number.parseInt(progressValInString)
+    passwordProgress.value = await response.json()
     passwordProgress.style.display = "flex"
 }
 
@@ -69,12 +63,20 @@ async function updateUser() {
             body: JSON.stringify(newUserDetailes)
         });
         if (!responseOurPost.ok) {
-            if (responseOurPost.text = "Weak password")
+            if (responseOurPost.status === 400)
                 message.textContent = "הסיסמה חלשה מדי"
             else message.textContent = "אירעה שגיאה במהלך העידכון";
             return;
         }
         message.textContent = "העדכון בוצע בהצלחה";
+        const updatedUser = {
+            id: user.id,
+            email: userEmail.value,
+            firstName: firstName.value,
+            lastName: lastName.value,
+        }
+        localStorage.setItem("user", JSON.stringify(updatedUser))
+        theName.textContent = updatedUser.firstName;
     }
     catch (e) {
         console.log(e.message)

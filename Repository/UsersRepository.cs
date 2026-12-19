@@ -29,6 +29,9 @@ namespace Repository
 
         public async Task<User> UpdateUser(int id,User userToUpdate)
         {
+            if (!await _dbContext.Users.AnyAsync(user => user.Id == id))
+                return null;
+            userToUpdate.Id = id;
             _dbContext.Update(userToUpdate);
             await _dbContext.SaveChangesAsync();
             return userToUpdate;
@@ -41,18 +44,14 @@ namespace Repository
             return user;
         }
 
-        public int RemoveUserAsync(int id)
+        public async Task<int> RemoveUserAsync(int id)
         {
-            return -1;
+            User userToRemove = await GetUserByID(id);
+            if(userToRemove==null) return -1;
+            _dbContext.Remove(userToRemove);
+            await _dbContext.SaveChangesAsync();
+            return userToRemove.Id;
         }
-
-        //public async Task<int> RemoveUserAsync(int id)
-        //{
-        //    User userToRemove = await GetUserByID(id);
-        //    _dbContext.Remove(userToRemove);
-        //    _dbContext.SaveChanges();
-        //    return userToRemove.Id;
-        //}
 
     }
 }

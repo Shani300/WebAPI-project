@@ -29,17 +29,21 @@ namespace WebApi.Controllers
         {
             Order order=await _ordersServices.GetOrderById(id);
             if (order == null)
-                return NoContent();
+                return NotFound();
             OrderDTOResponse orderDTO= _mapper.Map<OrderDTOResponse>(order);
             return Ok(orderDTO);
         }
 
         // POST api/<OrderController>
         [HttpPost]
-        public async Task Post([FromBody] OrderDTORequest orderDTO)
+        public async Task<ActionResult<OrderDTOResponse>> Post([FromBody] OrderDTORequest orderDTO)
         {
             Order order = _mapper.Map<Order>(orderDTO);
-            await _ordersServices.AddOrder(order);
+            Order createdOrder = await _ordersServices.AddOrder(order);
+            if (createdOrder == null)
+                return BadRequest("Unknown user or product");
+            OrderDTOResponse response = _mapper.Map<OrderDTOResponse>(createdOrder);
+            return CreatedAtAction(nameof(Get), new { id = response.Id }, response);
         }
     }
 }

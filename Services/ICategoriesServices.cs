@@ -4,6 +4,6 @@ namespace Services
 {
     public interface ICategoriesServices
     {
-        IEnumerable<Category> GetCategories();
+        Task<IEnumerable<Category>> GetCategories();
     }
 }

@@ -20,17 +20,19 @@ DTOs is referenced only by WebApi.
 
 - **Entity**: EF entity classes (User, Product, Category, Order, OrderItem, LoginUser, Password). It has no dependencies.
 - **Repository**: `MyShopContext` plus one `I*Repository`/`*Repository` pair per aggregate (Users, Products, Orders, Categories).
-- **Services**: one `I*Services`/`*Services` pair per aggregate, with business rules on top of the repositories. Password strength uses zxcvbn (`PasswordStrength : IPasswordValidity`). Signup and user updates reject a score ≤ 2.
-- **DTOs**: C# `record`s with data annotations, usually split into `*DTORequest` / `*DTOResponse`.
+- **Services**: one `I*Services`/`*Services` pair per aggregate, with business rules on top of the repositories. A service may use several repositories (`OrdersServices` also uses the Products and Users repositories). Passwords need a strength score > 2 (`IPasswordValidity`); signup checks this in `UsersServices`, user update checks it in `UsersController`.
+- **DTOs**: C# positional `record`s with validation attributes, usually split into `*DTORequest` / `*DTOResponse`. Requests hold only what the client may set. Responses never include the password.
 - **WebApi**: controllers under `api/[controller]`. Controllers map DTO ↔ Entity with `IMapper`, so services and repositories work only with entities.
 
 Key conventions that span files:
 - New aggregates need the interface/implementation registered in `WebApi/Program.cs` (everything is `AddTransient`, including the `DbContext`).
 - Mappings live in a single profile, `WebApi/AutoMapper.cs` (`AutoMapping`). DTO records are positional, so flattened fields (e.g. `CategoryName`, `ProductName`) are mapped with `ForCtorParam`. The repository must `.Include(...)` the navigation property, or the value will be null.
-- Services and repositories signal "not found / invalid" by returning `null`, and controllers turn that into `NotFound()`/`BadRequest()`.
+- Services and repositories signal "not found / invalid" by returning `null` (`RemoveUser` returns `-1`), and controllers turn that into `NotFound()`/`BadRequest()`. Successful update/delete returns `NoContent()`, create returns `CreatedAtAction(...)`.
+- Database access is async through all layers.
+- The server sets an order's `Date` and `OrderSum`: `OrdersServices.AddOrder` calculates the sum from product prices in the DB, and returns `null` for an unknown user or product.
+- Inject `ILogger<T>`, not the non-generic `ILogger`, which DI cannot resolve.
 
 ## Other pieces
 
-- `WebApi/wwwroot/`: a static HTML/JS front end (`Home.html`, `UserDetailes.html`) served by `UseStaticFiles` that calls the API.
+- `WebApi/wwwroot/`: a static HTML/JS front end served by `UseStaticFiles` that calls the API.
 - Logging: NLog (`WebApi/nlog.config`) writes JSON logs to `c:\tmp\` and has a Mail target.
-- The project is in the middle of moving controllers to DTOs (latest commit: "First transforming into DTO's"), so some endpoints may still be unfinished (e.g. user delete is a stub that returns -1).

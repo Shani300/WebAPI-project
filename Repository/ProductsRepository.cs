@@ -21,12 +21,18 @@ namespace Repository
             && ((minPrice == null) ? (true) : (product.Price >= minPrice))
             && ((maxPrice == null) ? (true) : (product.Price <= maxPrice))
             && ((categoryIds.Length == 0) ? (true) : (categoryIds.Contains(product.CategoryId))))
-                .OrderBy(product => product.Price);
+                .OrderBy(product => product.Price)
+                .ThenBy(product => product.Id);
 
             List<Product> products = await query.Skip((position - 1) * skip)
                     .Take(skip).Include(product => product.Category).ToListAsync();
             return products;
 
+        }
+
+        public async Task<List<Product>> GetProductsByIds(IEnumerable<int> productIds)
+        {
+            return await _dbContext.Products.Where(product => productIds.Contains(product.Id)).ToListAsync();
         }
     }
 }

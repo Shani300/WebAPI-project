@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using DTOs;
 using Entity;
+
 namespace WebApi
 {
     public class AutoMapping : Profile
@@ -13,9 +14,11 @@ namespace WebApi
             CreateMap<User,UserDTORequest>().ReverseMap();
             CreateMap<LoginUser,LoginUserDTO>().ReverseMap();
             CreateMap<Order, OrderDTOResponse>().ReverseMap();
-            CreateMap<Order, OrderDTORequest>().ReverseMap();
-            CreateMap<OrderItem, OrderItemDTO>().ForCtorParam("ProductName", opt => opt.MapFrom(src => src.Product.ProductName)).ReverseMap();
-            //CreateMap<OrderItem, OrderItemDTORequest>().ReverseMap();
+            CreateMap<OrderDTORequest, Order>();
+            CreateMap<OrderItem, OrderItemDTOResponse>()
+                .ForCtorParam("ProductName", opt => opt.MapFrom(src => src.Product.ProductName))
+                .ForCtorParam("Price", opt => opt.MapFrom(src => src.Product.Price));
+            CreateMap<OrderItemDTORequest, OrderItem>();
 
         }
     }
