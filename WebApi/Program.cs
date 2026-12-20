@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using NLog.Web;
 using Repository;
 using Services;
+using WebApi;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,6 +18,8 @@ builder.Services.AddTransient<IOrdersServices, OrdersServices>();
 builder.Services.AddTransient<IOrdersRepository, OrdersRepository>();
 builder.Services.AddTransient<ICategoriesServices,CategoriesServices>();
 builder.Services.AddTransient<ICategoriesRepository,CategoriesRepository>();
+builder.Services.AddTransient<IRatingBL, RatingBL>();
+builder.Services.AddTransient<IRatingDL, RatingDL>();
 
 builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
 #endregion
@@ -44,13 +47,24 @@ if (app.Environment.IsDevelopment())
     });
 }
 
+// First in the pipeline, so it catches exceptions from everything after it.
+app.UseErrorHandlingMiddleware();
+
 app.UseHttpsRedirection();
 
 app.UseStaticFiles();
 
-app.UseAuthorization();
-
-app.MapControllers();
+// Only API requests are recorded in the RATING table. MapWhen opens a separate branch that does not
+// return to the main pipeline, so the branch needs its own routing and endpoints.
+app.MapWhen(
+    context => context.Request.Path.StartsWithSegments("/api"),
+    apiBranch =>
+    {
+        apiBranch.UseRouting();
+        apiBranch.UseAuthorization();
+        apiBranch.UseRatingMiddleware();
+        apiBranch.UseEndpoints(endpoints => endpoints.MapControllers());
+    });
 
 app.Run();
 
