@@ -36,3 +36,4 @@ Key conventions that span files:
 
 - `WebApi/wwwroot/`: a static HTML/JS front end served by `UseStaticFiles` that calls the API.
 - Logging: NLog (`WebApi/nlog.config`) writes JSON logs to `c:\tmp\` and has a Mail target.
+- MCP: `.mcp.json` starts a read-only Data API builder server (`myshop-db`) for the database. Tables and permissions are in `.claude/mcps/shop-db.json`; update it when the DB schema changes. Setup: run `dotnet tool restore` and create a `.env` in the repo root with `MY_SHOP_DB_CONNECTION_STRING`.

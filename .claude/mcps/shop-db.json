@@ -1,0 +1,103 @@
+{
+  "$schema": "https://github.com/Azure/data-api-builder/releases/download/v2.1.7/dab.draft.schema.json",
+  "data-source": {
+    "database-type": "mssql",
+    "connection-string": "@env('MY_SHOP_DB_CONNECTION_STRING')"
+  },
+  "runtime": {
+    "rest": { "enabled": false },
+    "graphql": { "enabled": false },
+    "mcp": {
+      "enabled": true,
+      "dml-tools": {
+        "describe-entities": true,
+        "read-records": true,
+        "aggregate-records": true,
+        "create-record": false,
+        "update-record": false,
+        "delete-record": false,
+        "execute-entity": false
+      }
+    },
+    "host": {
+      "authentication": { "provider": "Unauthenticated" },
+      "mode": "development"
+    }
+  },
+  "entities": {
+    "Category": {
+      "description": "Product categories",
+      "source": { "type": "table", "object": "dbo.Categories" },
+      "fields": [
+        { "name": "Id", "primary-key": true },
+        { "name": "Category_name" }
+      ],
+      "permissions": [{ "role": "anonymous", "actions": ["read"] }]
+    },
+    "Product": {
+      "description": "Store products with price, description and category",
+      "source": { "type": "table", "object": "dbo.Products" },
+      "fields": [
+        { "name": "Id", "primary-key": true },
+        { "name": "Product_name" },
+        { "name": "Category_id", "description": "Id of the Category" },
+        { "name": "Price" },
+        { "name": "Description" },
+        { "name": "Image_name" }
+      ],
+      "permissions": [{ "role": "anonymous", "actions": ["read"] }]
+    },
+    "Order": {
+      "description": "Customer orders with date and total sum",
+      "source": { "type": "table", "object": "dbo.Orders" },
+      "fields": [
+        { "name": "Id", "primary-key": true },
+        { "name": "Date" },
+        { "name": "Order_sum", "description": "Total price of the order" },
+        { "name": "User_id", "description": "Id of the User who placed the order" }
+      ],
+      "permissions": [{ "role": "anonymous", "actions": ["read"] }]
+    },
+    "OrderItem": {
+      "description": "Line items linking orders to products",
+      "source": { "type": "table", "object": "dbo.Order_Item" },
+      "fields": [
+        { "name": "Id", "primary-key": true },
+        { "name": "Order_id", "description": "Id of the Order" },
+        { "name": "Product_id", "description": "Id of the Product" },
+        { "name": "Quantity" }
+      ],
+      "permissions": [{ "role": "anonymous", "actions": ["read"] }]
+    },
+    "User": {
+      "description": "Store users (password excluded)",
+      "source": { "type": "table", "object": "dbo.Users" },
+      "fields": [
+        { "name": "Id", "primary-key": true },
+        { "name": "Email" },
+        { "name": "First_name" },
+        { "name": "Last_name" }
+      ],
+      "permissions": [
+        {
+          "role": "anonymous",
+          "actions": [{ "action": "read", "fields": { "exclude": ["Password"] } }]
+        }
+      ]
+    },
+    "Rating": {
+      "description": "Log of HTTP requests to the site: host, method, path, referer, user agent and date. Not product ratings",
+      "source": { "type": "table", "object": "dbo.RATING" },
+      "fields": [
+        { "name": "RATING_ID", "primary-key": true },
+        { "name": "HOST" },
+        { "name": "METHOD", "description": "HTTP method, such as GET or POST" },
+        { "name": "PATH" },
+        { "name": "REFERER" },
+        { "name": "USER_AGENT" },
+        { "name": "Record_Date", "description": "When the request was made" }
+      ],
+      "permissions": [{ "role": "anonymous", "actions": ["read"] }]
+    }
+  }
+}

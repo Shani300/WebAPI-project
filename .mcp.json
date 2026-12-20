@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "myshop-db": {
+      "type": "stdio",
+      "command": "dotnet",
+      "args": [
+        "dab", "start",
+        "--mcp-stdio", "role:anonymous",
+        "--config", "./.claude/mcps/shop-db.json",
+        "--LogLevel", "error"
+      ]
+    }
+  }
+}
