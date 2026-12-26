@@ -5,8 +5,6 @@ using Microsoft.AspNetCore.Mvc;
 using Services;
 
 
-// For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-
 namespace WebApi.Controllers
 {
     [Route("api/[controller]")]
@@ -38,6 +36,8 @@ namespace WebApi.Controllers
         [HttpPost]
         public async Task<ActionResult<OrderDTOResponse>> Post([FromBody] OrderDTORequest orderDTO)
         {
+            if (orderDTO.OrderItems == null || orderDTO.OrderItems.Any(item => item == null))
+                return BadRequest();
             Order order = _mapper.Map<Order>(orderDTO);
             Order createdOrder = await _ordersServices.AddOrder(order);
             if (createdOrder == null)

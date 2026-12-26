@@ -3,9 +3,6 @@ using DTOs;
 using Entity;
 using Microsoft.AspNetCore.Mvc;
 using Services;
-using Zxcvbn;
-
-// For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
 
 namespace WebApi.Controllers
 {
@@ -18,15 +15,11 @@ namespace WebApi.Controllers
         private readonly ILogger<UsersController> _logger;
         private readonly IMapper _mapper;
 
-        private IPasswordValidity _passwordService;
-
-        public UsersController(IUsersServices usersServices, ILogger<UsersController> logger, IMapper mapper, IPasswordValidity passwordService)
+        public UsersController(IUsersServices usersServices, ILogger<UsersController> logger, IMapper mapper)
         {
             _usersServices = usersServices;
             _logger = logger;
             _mapper = mapper;
-            _passwordService = passwordService;
-            _logger.LogInformation($"Appliction works : {DateTime.Now}");
         }
 
         // GET api/<UsersController>/5
@@ -50,7 +43,7 @@ namespace WebApi.Controllers
             User user = await _usersServices.Login(loginUser);
             if (user != null)
             {
-                _logger.LogInformation($"Login attempted with User Name: {loginUser.Email}, and password: {loginUser.Password}");
+                _logger.LogInformation($"Login attempted with User Name: {loginUser.Email}");
                 UserDTOResponse userDTO=_mapper.Map<UserDTOResponse>(user);
                 return Ok(userDTO);
             }
@@ -75,22 +68,12 @@ namespace WebApi.Controllers
         [HttpPut("{id}")]
         public async Task<ActionResult> Put(int id, UserDTORequest userToUpdate)
         {
-            if (_passwordService.GetPasswordStrength(userToUpdate.Password) <= 2)
-                return BadRequest("Weak password");
+            if (await _usersServices.GetUserByID(id) == null)
+                return NotFound();
             User user = _mapper.Map<User>(userToUpdate);
             User updatedUser = await _usersServices.UpdateUser(id, user);
             if (updatedUser == null)
-                return NotFound();
-            return NoContent();
-        }
-
-        // DELETE api/<UsersController>/5
-        [HttpDelete("{id}")]
-        public async Task<ActionResult> Delete(int id)
-        {
-            int idRemoved=await _usersServices.RemoveUser(id);
-            if (idRemoved == -1)
-                return NotFound();
+                return BadRequest();
             return NoContent();
         }
 

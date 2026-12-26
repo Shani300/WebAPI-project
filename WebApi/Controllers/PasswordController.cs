@@ -1,8 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Services;
 
-// For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-
 namespace WebApi.Controllers
 {
     [Route("api/[controller]")]
@@ -20,6 +18,8 @@ namespace WebApi.Controllers
         [HttpPost]
         public ActionResult<int> Post([FromBody] string password)
         {
+            if (password == null)
+                return BadRequest();
             return Ok(_passwordValidity.GetPasswordStrength(password));
         }
 

@@ -10,6 +10,9 @@ body {
 
 #newUser {
     display: none;
+    flex-direction: column;
+    width: 300px;
+    gap: 10px;
 }
 
 .login {
@@ -17,12 +20,6 @@ body {
     flex-direction: column;
     width: 300px;
     gap: 10px
-}
-
-#newUser {
-    flex-direction: column;
-    width: 300px;
-    gap: 10px;
 }
 
 #clickNewUser {

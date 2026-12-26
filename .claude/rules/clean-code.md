@@ -6,8 +6,8 @@ paths:
 
 ## Naming
 - PascalCase for types, methods and properties; camelCase for locals and parameters; `_camelCase` for private fields.
-- Interfaces start with `I`; async methods end with `Async` (except controller actions).
-- Names say what something is or does (`pageSize`, not `skip`). No cryptic abbreviations or type prefixes.
+- Interfaces start with `I`; async methods have no `Async` suffix, like the existing code.
+- Names say what something is or does (`orderSum`, not `sum2`). No cryptic abbreviations or type prefixes.
 - Classes are nouns, methods are verbs, booleans are questions (`isValid`, `hasOrders`).
 - Use the same word for the same concept everywhere (don't mix `Get`/`Fetch` or `Remove`/`Delete`).
 - Replace magic numbers and strings with named constants.

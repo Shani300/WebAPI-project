@@ -21,24 +21,25 @@ builder.Services.AddTransient<ICategoriesRepository,CategoriesRepository>();
 builder.Services.AddTransient<IRatingBL, RatingBL>();
 builder.Services.AddTransient<IRatingDL, RatingDL>();
 
-builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
+builder.Services.AddAutoMapper(config => config.AddProfile<AutoMapping>());
 #endregion
 
 
 builder.Host.UseNLog();
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
 builder.Services.AddOpenApi();
 
 
 builder.Services.AddDbContext<MyShopContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString
-        ("Home")), ServiceLifetime.Transient);
+        ("DefaultConnection")), ServiceLifetime.Transient);
 
 var app = builder.Build();
 
 
 // Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
+// Home and School are development machines too, each with its own appsettings file.
+if (app.Environment.IsDevelopment()
+    || app.Environment.IsEnvironment("Home")
+    || app.Environment.IsEnvironment("School"))
 {
     app.MapOpenApi();
     app.UseSwaggerUI(options =>
@@ -65,6 +66,10 @@ app.MapWhen(
         apiBranch.UseRatingMiddleware();
         apiBranch.UseEndpoints(endpoints => endpoints.MapControllers());
     });
+
+// Runs once, when the application has started and is ready for requests.
+app.Lifetime.ApplicationStarted.Register(() =>
+    app.Logger.LogInformation("Application works: {StartTime}", DateTime.Now));
 
 app.Run();
 

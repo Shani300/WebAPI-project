@@ -24,7 +24,7 @@ Controllers only handle HTTP: receive a DTO, call a service, map the result to a
 | Created | `CreatedAtAction(nameof(Get), new { id }, dto)` (201) |
 | Update / delete succeeded | `NoContent()` (204) |
 | Invalid input / business rule failed | `BadRequest("short reason")` (400) |
-| Login failed | `Unauthorized()` (401) |
+| Login failed (wrong email or password) | `NotFound()` (404): `home.js` depends on it |
 | Duplicate (e.g. email exists) | `Conflict()` (409) |
 | Unexpected error | 500: let the exception propagate, don't return it by hand |
 | Feature not built yet | `StatusCode(StatusCodes.Status501NotImplemented)` (501) |
@@ -39,7 +39,7 @@ Don't catch exceptions just to return a bare `500`. Let them propagate to the fr
 [ProducesResponseType(StatusCodes.Status404NotFound)]
 public async Task<ActionResult<OrderDTOResponse>> Get(int id)
 {
-    Order? order = await _ordersServices.GetOrderByIdAsync(id);
+    Order? order = await _ordersServices.GetOrderById(id);
     if (order == null)
         return NotFound();
     return Ok(_mapper.Map<OrderDTOResponse>(order));
@@ -50,7 +50,7 @@ public async Task<ActionResult<OrderDTOResponse>> Get(int id)
 [ProducesResponseType(StatusCodes.Status400BadRequest)]
 public async Task<ActionResult<OrderDTOResponse>> Post([FromBody] OrderDTORequest orderDto)
 {
-    Order? created = await _ordersServices.AddOrderAsync(_mapper.Map<Order>(orderDto));
+    Order? created = await _ordersServices.AddOrder(_mapper.Map<Order>(orderDto));
     if (created == null)
         return BadRequest("Invalid order");
     OrderDTOResponse response = _mapper.Map<OrderDTOResponse>(created);

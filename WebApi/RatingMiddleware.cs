@@ -12,25 +12,34 @@ namespace WebApi
             _next = next;
         }
 
-        // IRatingBL is injected here and not in the constructor, because the middleware is created only once
-        // for the whole application, while Invoke runs for every request.
-        public async Task Invoke(HttpContext httpContext, IRatingBL ratingBL)
+        // IRatingBL and the logger are injected here and not in the constructor, because the middleware is created
+        // only once for the whole application, while Invoke runs for every request.
+        public async Task Invoke(HttpContext httpContext, IRatingBL ratingBL, ILogger<RatingMiddleware> logger)
         {
-            HttpRequest request = httpContext.Request;
+            Rating rating = CreateRating(httpContext.Request);
 
-            Rating rating = new Rating
+            // Recording is secondary: a failure is logged instead of rethrown, so it never fails the request itself.
+            try
             {
-                Host = request.Host.ToString(),
-                Method = request.Method,
-                Path = request.Path.ToString(),
-                Referer = request.Headers.Referer.ToString(),
-                UserAgent = request.Headers.UserAgent.ToString(),
-                RecordDate = DateTime.Now
-            };
+                await ratingBL.AddRating(rating);
+            }
+            catch (Exception e)
+            {
+                logger.LogError(e, "Failed to record request {Path}", rating.Path);
+            }
 
-            await ratingBL.AddRating(rating);
             await _next(httpContext);
         }
+
+        private static Rating CreateRating(HttpRequest request) => new Rating
+        {
+            Host = request.Host.ToString(),
+            Method = request.Method,
+            Path = request.Path.ToString(),
+            Referer = request.Headers.Referer.ToString(),
+            UserAgent = request.Headers.UserAgent.ToString(),
+            RecordDate = DateTime.Now
+        };
     }
 
     public static class RatingMiddlewareExtensions

@@ -20,6 +20,9 @@ namespace WebApi
             catch (Exception e)
             {
                 logger.LogError(e, "Unhandled exception in {Path}", httpContext.Request.Path);
+                if (httpContext.Response.HasStarted)
+                    throw;
+                httpContext.Response.Clear();
                 httpContext.Response.StatusCode = (int)HttpStatusCode.InternalServerError;
             }
         }

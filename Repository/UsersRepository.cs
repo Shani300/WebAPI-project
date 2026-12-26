@@ -29,28 +29,19 @@ namespace Repository
 
         public async Task<User> UpdateUser(int id,User userToUpdate)
         {
-            if (!await _dbContext.Users.AnyAsync(user => user.Id == id))
+            User existingUser = await _dbContext.Users.FindAsync(id);
+            if (existingUser == null)
                 return null;
             userToUpdate.Id = id;
-            _dbContext.Update(userToUpdate);
+            _dbContext.Entry(existingUser).CurrentValues.SetValues(userToUpdate);
             await _dbContext.SaveChangesAsync();
-            return userToUpdate;
+            return existingUser;
         }
 
 
         public async Task<User> GetUserByID(int id)
         {
-            User user = await _dbContext.Users.FindAsync(id);
-            return user;
-        }
-
-        public async Task<int> RemoveUserAsync(int id)
-        {
-            User userToRemove = await GetUserByID(id);
-            if(userToRemove==null) return -1;
-            _dbContext.Remove(userToRemove);
-            await _dbContext.SaveChangesAsync();
-            return userToRemove.Id;
+            return await _dbContext.Users.FindAsync(id);
         }
 
     }

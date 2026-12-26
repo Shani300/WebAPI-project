@@ -23,18 +23,25 @@ namespace WebApi.Controllers
         }
         // GET: api/<ProductsController>
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<ProductDTOResponse>>> Get(int position, int skip, string? desc, int? minPrice, int? maxPrice, [FromQuery] int?[] categoryIds)
+        public async Task<ActionResult<ProductsPageDTOResponse>> Get([FromQuery] int position = 1, [FromQuery] int skip = 10,[FromQuery] string? desc = null, [FromQuery] int? minPrice = null, [FromQuery] int? maxPrice = null, [FromQuery] int?[]? categoryIds = null)
         {
-            IEnumerable<Product> products = await _productsServices.GetProducts(position, skip, desc, minPrice, maxPrice, categoryIds);
-            IEnumerable<ProductDTOResponse> productDTO=_mapper.Map<IEnumerable<ProductDTOResponse>>(products);
-            return Ok(productDTO);
+            if (position < 1 || skip < 1)
+                return BadRequest("position and skip must be at least 1");
+            int?[] selectedCategoryIds = categoryIds?.Where(categoryId => categoryId != null).ToArray() ?? [];
+            (List<Product> products, int totalCount) = await _productsServices.GetProducts(position, skip, desc, minPrice, maxPrice, selectedCategoryIds);
+            IEnumerable<ProductDTOResponse> productsDTO = _mapper.Map<IEnumerable<ProductDTOResponse>>(products);
+            return Ok(new ProductsPageDTOResponse(productsDTO, totalCount));
         }
 
         // GET api/<ProductsController>/5
         [HttpGet("{id}")]
-        public string Get(int id)
+        public async Task<ActionResult<ProductDTOResponse>> Get(int id)
         {
-            return "value";
+            Product product = await _productsServices.GetProductById(id);
+            if(product==null)
+                return NotFound();
+            ProductDTOResponse productDTO = _mapper.Map<ProductDTOResponse>(product);
+            return productDTO;
         }
 
     }

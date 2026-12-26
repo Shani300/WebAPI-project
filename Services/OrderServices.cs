@@ -21,6 +21,9 @@ namespace Services
 
         public async Task<Order> AddOrder(Order order)
         {
+            if (order.OrderItems.Count == 0 || order.OrderItems.Any(item => item.Quantity <= 0))
+                return null;
+
             if (await _usersRepository.GetUserByID(order.UserId) == null)
                 return null;
 
@@ -34,6 +37,7 @@ namespace Services
             order.Date = DateTime.Now;
             return await _orderRepository.AddOrder(order);
         }
+        
         public async Task<Order> GetOrderById(int id)
         {
             return await _orderRepository.GetOrderById(id);

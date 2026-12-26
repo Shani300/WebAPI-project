@@ -7,13 +7,22 @@ async function checkPassword() {
     const password = document.querySelector("#newPassword").value
     if (!password)
         return;
-    const response = await fetch("/api/password", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify(password)
-    });
+    const er2 = document.querySelector("#er2")
+    er2.textContent = "";
+    let response;
+    try {
+        response = await fetch("/api/password", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(password)
+        });
+    }
+    catch {
+        er2.textContent = "לא ניתן להתחבר לשרת. בדוק את החיבור ונסה שוב.";
+        return;
+    }
     if (!response.ok) {
         console.error("Password check failed");
         return;
@@ -36,20 +45,30 @@ async function login() {
         Email: userNameFromDoc,
         Password: passwordFromDoc,
     }
-    const responseOurPost = await fetch("/api/users/login", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify(userDetailes)
-    });
+    const er = document.querySelector("#er")
+    let responseOurPost;
+    try {
+        responseOurPost = await fetch("/api/users/login", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(userDetailes)
+        });
+    }
+    catch {
+        er.textContent = "לא ניתן להתחבר לשרת. בדוק את החיבור ונסה שוב.";
+        return;
+    }
     if (!responseOurPost.ok) {
-        const er = document.querySelector("#er")
-        er.textContent = "אינך משתמש רשום במערכת, אנא הירשם";
+        // The API answers 404 for a wrong email or a wrong password alike, so the message does not say which.
+        if (responseOurPost.status === 404)
+            er.textContent = "האימייל או הסיסמה שגויים. אם אין לך חשבון, הירשם.";
+        else
+            er.textContent = "אירעה שגיאה בהתחברות, נסה שוב מאוחר יותר";
         return
     }
     const user = await responseOurPost.json()
-    console.log(user)
     localStorage.setItem("user", JSON.stringify(user))
 
     window.location.href = "UserDetailes.html"
@@ -73,16 +92,23 @@ async function signUp() {
         FirstName: firstName,
         LastName: lastName,
     }
-    const responseOurPost = await fetch("/api/users/signUp", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify(newUserDetailes)
-    });
+    let responseOurPost;
+    try {
+        responseOurPost = await fetch("/api/users/signUp", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(newUserDetailes)
+        });
+    }
+    catch {
+        er2.textContent = "לא ניתן להתחבר לשרת. בדוק את החיבור ונסה שוב.";
+        return;
+    }
     if (!responseOurPost.ok) {
         if (responseOurPost.status === 400)
-            er2.textContent = "הסיסמה חלשה מדי"
+            er2.textContent = "ההרשמה נכשלה. נסה להירשם עם כתובת אימייל אחרת, או חזק את הסיסמה."
         else
             er2.textContent = "אירעה שגיאה במהלך הרישום";
         return

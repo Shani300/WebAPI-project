@@ -3,19 +3,26 @@
     updating.style.display = "flex";
 }
 const user = JSON.parse(localStorage.getItem("user"));
-console.log(user)
 const theName = document.querySelector("#theName")
-theName.textContent = user.firstName;
-
 const userEmail = document.querySelector("#newUserName");
 const pass = document.querySelector("#newPassword");
 const firstName = document.querySelector("#firstName");
 const lastName = document.querySelector("#lastName");
 const message = document.querySelector("#er2");
 
-userEmail.value = user.email;
-firstName.value = user.firstName;
-lastName.value = user.lastName;
+// Nobody is logged in (the page was opened directly or the storage was cleared), so send them to log in.
+// replace() keeps this page out of the history, so Back does not return to it.
+if (!user)
+    window.location.replace("Home.html");
+else
+    showUserDetails();
+
+function showUserDetails() {
+    theName.textContent = user.firstName;
+    userEmail.value = user.email;
+    firstName.value = user.firstName;
+    lastName.value = user.lastName;
+}
 
 
 
@@ -23,13 +30,21 @@ async function checkPassword() {
     const password = document.querySelector("#newPassword").value
     if (!password)
         return;
-    const response = await fetch("/api/password", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify(password)
-    });
+    message.textContent = "";
+    let response;
+    try {
+        response = await fetch("/api/password", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(password)
+        });
+    }
+    catch {
+        message.textContent = "לא ניתן להתחבר לשרת. בדוק את החיבור ונסה שוב.";
+        return;
+    }
     if (!response.ok) {
         console.error("Password check failed");
         return
@@ -47,7 +62,7 @@ async function updateUser() {
         return;
     }
     const newUserDetailes = {
-        UserID: JSON.parse(localStorage.getItem("user")).id,
+        UserID: user.id,
         Email: userEmail.value,
         Password: pass.value,
         FirstName: firstName.value,
@@ -64,7 +79,7 @@ async function updateUser() {
         });
         if (!responseOurPost.ok) {
             if (responseOurPost.status === 400)
-                message.textContent = "הסיסמה חלשה מדי"
+                message.textContent = "העדכון נכשל. נסה כתובת אימייל אחרת, או חזק את הסיסמה."
             else message.textContent = "אירעה שגיאה במהלך העידכון";
             return;
         }
@@ -78,7 +93,7 @@ async function updateUser() {
         localStorage.setItem("user", JSON.stringify(updatedUser))
         theName.textContent = updatedUser.firstName;
     }
-    catch (e) {
-        console.log(e.message)
+    catch {
+        message.textContent = "לא ניתן להתחבר לשרת. בדוק את החיבור ונסה שוב.";
     }
 }

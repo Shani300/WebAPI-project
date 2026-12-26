@@ -7,7 +7,7 @@ namespace Repository
 {
     public class RatingDL : IRatingDL
     {
-        private const string ConnectionStringName = "Home";
+        private const string ConnectionStringName = "DefaultConnection";
 
         // Column sizes of the RATING table. Longer values are cut to the size instead of failing the insert.
         private const int HostMaxLength = 50;
