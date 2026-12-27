@@ -6,7 +6,7 @@
    "IncludeConnectionString": false,
    "IrregularWords": null,
    "MinimumProductVersion": "2.6.1845",
-   "ModelNamespace": "Entity",
+   "ModelNamespace": "Entities",
    "OutputContextPath": null,
    "OutputPath": "..\\Entity",
    "PluralRules": null,

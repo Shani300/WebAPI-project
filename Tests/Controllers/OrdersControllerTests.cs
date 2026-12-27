@@ -1,5 +1,5 @@
 using DTOs;
-using Entity;
+using Entities;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Moq;
@@ -106,6 +106,15 @@ public class OrdersControllerTests
         var response = Assert.IsAssignableFrom<IStatusCodeActionResult>(result.Result);
         Assert.Equal(400, response.StatusCode);
         ordersRepository.Verify(repository => repository.AddOrder(It.IsAny<Order>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task Post_NullOrderItems_Returns400AndDoesNotCallService()
+    {
+        var result = await _controller.Post(new OrderDTORequest(1, null!));
+
+        Assert.IsType<BadRequestResult>(result.Result);
+        _ordersServices.Verify(service => service.AddOrder(It.IsAny<Order>()), Times.Never);
     }
 
     private static OrderDTORequest CreateRequest() => new(1, [new OrderItemDTORequest(3, 2)]);

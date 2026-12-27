@@ -1,6 +1,6 @@
 ﻿using AutoMapper;
 using DTOs;
-using Entity;
+using Entities;
 
 namespace WebApi
 {

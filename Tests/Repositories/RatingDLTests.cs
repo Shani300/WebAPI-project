@@ -3,8 +3,8 @@ using Repository;
 
 namespace WebApi.Tests.Repositories;
 
-// RatingDL.AddRating sends raw SQL to SQL Server, so it needs a real database (an integration test).
-// Only the constructor can be checked here.
+// AddRating needs a real SQL Server, so it is tested in RatingDLDatabaseTests.
+// The constructor needs no database, so these tests run on every computer.
 public class RatingDLTests
 {
     [Fact]

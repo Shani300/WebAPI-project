@@ -1,5 +1,5 @@
 using DTOs;
-using Entity;
+using Entities;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;

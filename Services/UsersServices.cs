@@ -1,5 +1,5 @@
 ﻿using Repository;
-using Entity;
+using Entities;
 using Microsoft.Extensions.Configuration;
 
 namespace Services

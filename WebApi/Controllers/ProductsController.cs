@@ -1,5 +1,5 @@
 ﻿using AutoMapper;
-using Entity;
+using Entities;
 using DTOs;
 using Microsoft.AspNetCore.Mvc;
 using Services;

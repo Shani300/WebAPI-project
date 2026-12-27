@@ -1,5 +1,5 @@
 ﻿using System.Data;
-using Entity;
+using Entities;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Configuration;
 

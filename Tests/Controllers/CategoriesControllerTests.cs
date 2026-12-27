@@ -1,5 +1,5 @@
 using DTOs;
-using Entity;
+using Entities;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 using Services;

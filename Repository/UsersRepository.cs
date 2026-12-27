@@ -1,6 +1,6 @@
 ﻿using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
-using Entity;
+using Entities;
 using System.Linq;
 
 namespace Repository

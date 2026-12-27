@@ -1,4 +1,4 @@
-﻿using Entity;
+﻿using Entities;
 using Repository;
 
 namespace Services

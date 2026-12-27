@@ -1,4 +1,4 @@
-using Entity;
+using Entities;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using Moq;

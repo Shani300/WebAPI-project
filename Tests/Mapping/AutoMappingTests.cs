@@ -1,6 +1,6 @@
 using AutoMapper;
 using DTOs;
-using Entity;
+using Entities;
 using WebApi.Tests.Helpers;
 
 namespace WebApi.Tests.Mapping;

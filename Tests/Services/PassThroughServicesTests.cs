@@ -1,4 +1,4 @@
-using Entity;
+using Entities;
 using Moq;
 using Repository;
 using Services;
@@ -49,6 +49,31 @@ public class PassThroughServicesTests
         var service = new ProductsServices(repository.Object);
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => service.GetProducts(1, 10, null, null, null, []));
+    }
+
+    [Fact]
+    public async Task ProductsServices_GetProductById_PassesIdAndReturnsRepositoryResult()
+    {
+        var repository = new Mock<IProductsRepository>();
+        var product = new Product { Id = 3 };
+        repository.Setup(r => r.GetProductById(3)).ReturnsAsync(product);
+        var service = new ProductsServices(repository.Object);
+
+        var result = await service.GetProductById(3);
+
+        Assert.Same(product, result);
+    }
+
+    [Fact]
+    public async Task ProductsServices_GetProductById_Unknown_ReturnsNull()
+    {
+        var repository = new Mock<IProductsRepository>();
+        repository.Setup(r => r.GetProductById(It.IsAny<int>())).ReturnsAsync((Product)null!);
+        var service = new ProductsServices(repository.Object);
+
+        var result = await service.GetProductById(999);
+
+        Assert.Null(result);
     }
 
     [Fact]

@@ -1,4 +1,4 @@
-using Entity;
+using Entities;
 using Microsoft.EntityFrameworkCore;
 using Repository;
 using WebApi.Tests.Helpers;
